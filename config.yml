@@ -1,0 +1,28 @@
+# Everything the model assumes. Change a number here and run `marble run` again.
+
+published:            # from Rodriguez et al., JAMA Network Open 2025, adults without type 2 diabetes
+  stopped_1_year: 0.648
+  stopped_2_years: 0.844
+
+programme:
+  days: 182
+  bookings_per_day: 20
+  approved: 0.90        # ASSUMPTION: share of people seen who the doctor finds suitable
+  review_every_days: 28 # ASSUMPTION: a doctor's review and a new pack every four weeks
+
+team:                   # ASSUMPTIONS: replace with real figures
+  slots_per_doctor: 16  # video visits a day
+  packs_per_packer: 60  # packs a day
+  patients_per_coach: 150
+  coach_effect: 0.15    # a coached patient is this much less likely to stop each day
+
+monthly_cost_rs:        # ASSUMPTIONS
+  doctor: 200000
+  packer: 25000
+  coach: 35000
+  text: 0.5             # one reminder
+
+study:
+  budget_rs: 1000000
+  runs: 300
+  seed: 7
