@@ -1,0 +1,578 @@
+{
+ "teams": {
+  "usual": {
+   "plan": {
+    "doctors": 2,
+    "packers": 2,
+    "coaches": 15,
+    "reminders": false,
+    "fill_gaps": false
+   },
+   "cost_rs": 975000.0,
+   "booked": 3640.0,
+   "active": 1311.670481,
+   "started": 1771.88562,
+   "stopped": 460.215139,
+   "lost_visit": 485.832229,
+   "unsuitable": 198.170607,
+   "queue": 3501.133345,
+   "queue_new": 1172.461705,
+   "medicine": 11.649839,
+   "wait_last": 53.862618,
+   "wait_over_week_from_day": 70,
+   "review_share_by_month": [
+    0.0,
+    0.38543,
+    0.515883,
+    0.571884,
+    0.609285,
+    0.629223
+   ]
+  },
+  "usual_fixed": {
+   "plan": {
+    "doctors": 2,
+    "packers": 2,
+    "coaches": 15,
+    "reminders": true,
+    "fill_gaps": true
+   },
+   "cost_rs": 975421.743298,
+   "booked": 3640.0,
+   "active": 1621.148851,
+   "started": 2160.042072,
+   "stopped": 538.893221,
+   "lost_visit": 463.237441,
+   "unsuitable": 240.95677,
+   "queue": 2676.823025,
+   "queue_new": 767.194856,
+   "medicine": 8.568862,
+   "wait_last": 35.0,
+   "wait_over_week_from_day": 91,
+   "review_share_by_month": [
+    0.0,
+    0.383502,
+    0.56251,
+    0.620194,
+    0.654264,
+    0.677125
+   ]
+  },
+  "plain": {
+   "plan": {
+    "doctors": 4,
+    "packers": 2,
+    "coaches": 4,
+    "reminders": false,
+    "fill_gaps": false
+   },
+   "cost_rs": 990000.0,
+   "booked": 3640.0,
+   "active": 1873.912278,
+   "started": 2527.612809,
+   "stopped": 653.700531,
+   "lost_visit": 502.91244,
+   "unsuitable": 281.709185,
+   "queue": 1272.771022,
+   "queue_new": 319.995708,
+   "medicine": 7.769857,
+   "wait_last": 14.0,
+   "wait_over_week_from_day": 154,
+   "review_share_by_month": [
+    0.0,
+    0.383502,
+    0.559612,
+    0.650914,
+    0.710636,
+    0.732438
+   ]
+  },
+  "reminded": {
+   "plan": {
+    "doctors": 4,
+    "packers": 2,
+    "coaches": 4,
+    "reminders": true,
+    "fill_gaps": false
+   },
+   "cost_rs": 990302.445913,
+   "booked": 3640.0,
+   "active": 1904.492032,
+   "started": 2562.639525,
+   "stopped": 658.147493,
+   "lost_visit": 471.659709,
+   "unsuitable": 286.277042,
+   "queue": 1223.562285,
+   "queue_new": 305.569868,
+   "medicine": 13.853856,
+   "wait_last": 13.478568,
+   "wait_over_week_from_day": 155,
+   "review_share_by_month": [
+    0.0,
+    0.383502,
+    0.559612,
+    0.650914,
+    0.711382,
+    0.735655
+   ]
+  },
+  "filled": {
+   "plan": {
+    "doctors": 4,
+    "packers": 2,
+    "coaches": 4,
+    "reminders": false,
+    "fill_gaps": true
+   },
+   "cost_rs": 990000.0,
+   "booked": 3640.0,
+   "active": 2061.14952,
+   "started": 2740.432567,
+   "stopped": 679.283047,
+   "lost_visit": 491.710661,
+   "unsuitable": 306.088012,
+   "queue": 341.706601,
+   "queue_new": 87.409222,
+   "medicine": 14.359538,
+   "wait_last": 3.474801,
+   "wait_over_week_from_day": null,
+   "review_share_by_month": [
+    0.0,
+    0.383502,
+    0.559612,
+    0.650914,
+    0.706813,
+    0.75302
+   ]
+  },
+  "chosen": {
+   "plan": {
+    "doctors": 4,
+    "packers": 2,
+    "coaches": 4,
+    "reminders": true,
+    "fill_gaps": true
+   },
+   "cost_rs": 990081.150338,
+   "booked": 3640.0,
+   "active": 2068.601606,
+   "started": 2748.095252,
+   "stopped": 679.493646,
+   "lost_visit": 482.430445,
+   "unsuitable": 307.048036,
+   "queue": 367.320014,
+   "queue_new": 87.0892,
+   "medicine": 15.337067,
+   "wait_last": 3.844403,
+   "wait_over_week_from_day": null,
+   "review_share_by_month": [
+    0.0,
+    0.383502,
+    0.559612,
+    0.650914,
+    0.706813,
+    0.751586
+   ]
+  }
+ },
+ "chance": [
+  {
+   "mean": 1314.033333,
+   "low": 1271.0,
+   "high": 1358.0
+  },
+  {
+   "mean": 2068.52,
+   "low": 2010.9,
+   "high": 2125.05,
+   "beats_first": 1.0
+  }
+ ],
+ "robust": [
+  {
+   "signups": 15,
+   "coach_effect": 0.05,
+   "misses": 0.5,
+   "best_doctors": 4,
+   "best": 1683.945151,
+   "chosen": 1683.945151,
+   "usual": 1271.978832
+  },
+  {
+   "signups": 15,
+   "coach_effect": 0.05,
+   "misses": 1.0,
+   "best_doctors": 4,
+   "best": 1569.377919,
+   "chosen": 1569.377919,
+   "usual": 1122.357204
+  },
+  {
+   "signups": 15,
+   "coach_effect": 0.15,
+   "misses": 0.5,
+   "best_doctors": 4,
+   "best": 1711.507869,
+   "chosen": 1711.507869,
+   "usual": 1306.697895
+  },
+  {
+   "signups": 15,
+   "coach_effect": 0.15,
+   "misses": 1.0,
+   "best_doctors": 4,
+   "best": 1598.145995,
+   "chosen": 1598.145995,
+   "usual": 1156.385695
+  },
+  {
+   "signups": 15,
+   "coach_effect": 0.25,
+   "misses": 0.5,
+   "best_doctors": 4,
+   "best": 1740.982336,
+   "chosen": 1740.982336,
+   "usual": 1339.499454
+  },
+  {
+   "signups": 15,
+   "coach_effect": 0.25,
+   "misses": 1.0,
+   "best_doctors": 4,
+   "best": 1627.027103,
+   "chosen": 1627.027103,
+   "usual": 1185.498139
+  },
+  {
+   "signups": 20,
+   "coach_effect": 0.05,
+   "misses": 0.5,
+   "best_doctors": 4,
+   "best": 2132.005385,
+   "chosen": 2125.628371,
+   "usual": 1470.288456
+  },
+  {
+   "signups": 20,
+   "coach_effect": 0.05,
+   "misses": 1.0,
+   "best_doctors": 4,
+   "best": 2038.094457,
+   "chosen": 2037.024184,
+   "usual": 1279.733043
+  },
+  {
+   "signups": 20,
+   "coach_effect": 0.15,
+   "misses": 0.5,
+   "best_doctors": 4,
+   "best": 2157.185365,
+   "chosen": 2157.185365,
+   "usual": 1506.347963
+  },
+  {
+   "signups": 20,
+   "coach_effect": 0.15,
+   "misses": 1.0,
+   "best_doctors": 4,
+   "best": 2068.601606,
+   "chosen": 2068.601606,
+   "usual": 1311.670481
+  },
+  {
+   "signups": 20,
+   "coach_effect": 0.25,
+   "misses": 0.5,
+   "best_doctors": 4,
+   "best": 2177.667381,
+   "chosen": 2172.776765,
+   "usual": 1543.932762
+  },
+  {
+   "signups": 20,
+   "coach_effect": 0.25,
+   "misses": 1.0,
+   "best_doctors": 4,
+   "best": 2093.591178,
+   "chosen": 2093.591178,
+   "usual": 1350.865205
+  },
+  {
+   "signups": 25,
+   "coach_effect": 0.05,
+   "misses": 0.5,
+   "best_doctors": 4,
+   "best": 2459.10343,
+   "chosen": 2459.10343,
+   "usual": 1649.41328
+  },
+  {
+   "signups": 25,
+   "coach_effect": 0.05,
+   "misses": 1.0,
+   "best_doctors": 4,
+   "best": 2394.004123,
+   "chosen": 2394.004123,
+   "usual": 1420.918359
+  },
+  {
+   "signups": 25,
+   "coach_effect": 0.15,
+   "misses": 0.5,
+   "best_doctors": 4,
+   "best": 2472.483929,
+   "chosen": 2472.483929,
+   "usual": 1688.331788
+  },
+  {
+   "signups": 25,
+   "coach_effect": 0.15,
+   "misses": 1.0,
+   "best_doctors": 4,
+   "best": 2414.190385,
+   "chosen": 2410.474737,
+   "usual": 1455.698105
+  },
+  {
+   "signups": 25,
+   "coach_effect": 0.25,
+   "misses": 0.5,
+   "best_doctors": 4,
+   "best": 2505.301354,
+   "chosen": 2505.301354,
+   "usual": 1747.667385
+  },
+  {
+   "signups": 25,
+   "coach_effect": 0.25,
+   "misses": 1.0,
+   "best_doctors": 4,
+   "best": 2442.432433,
+   "chosen": 2442.432433,
+   "usual": 1507.451633
+  }
+ ],
+ "safe": [
+  {
+   "doctors": 1,
+   "plain": 3,
+   "with_fixes": 4
+  },
+  {
+   "doctors": 2,
+   "plain": 7,
+   "with_fixes": 9
+  },
+  {
+   "doctors": 3,
+   "plain": 11,
+   "with_fixes": 14
+  },
+  {
+   "doctors": 4,
+   "plain": 15,
+   "with_fixes": 19
+  },
+  {
+   "doctors": 5,
+   "plain": 19,
+   "with_fixes": 24
+  },
+  {
+   "doctors": 6,
+   "plain": 22,
+   "with_fixes": 29
+  }
+ ],
+ "next_money": {
+  "extra_coaches": 5,
+  "rows": [
+   {
+    "coach_effect": 0.0,
+    "doctor": 46.359329,
+    "coaches": 0.0
+   },
+   {
+    "coach_effect": 0.05,
+    "doctor": 51.905966,
+    "coaches": 11.473619
+   },
+   {
+    "coach_effect": 0.1,
+    "doctor": 51.152778,
+    "coaches": 21.581914
+   },
+   {
+    "coach_effect": 0.15,
+    "doctor": 51.481379,
+    "coaches": 26.358578
+   },
+   {
+    "coach_effect": 0.2,
+    "doctor": 51.098076,
+    "coaches": 29.531659
+   },
+   {
+    "coach_effect": 0.25,
+    "doctor": 57.722686,
+    "coaches": 47.565026
+   },
+   {
+    "coach_effect": 0.3,
+    "doctor": 65.892542,
+    "coaches": 65.797291
+   },
+   {
+    "coach_effect": 0.35,
+    "doctor": 65.844659,
+    "coaches": 62.265173
+   },
+   {
+    "coach_effect": 0.4,
+    "doctor": 65.803784,
+    "coaches": 73.77563
+   }
+  ]
+ },
+ "budget": [
+  {
+   "budget": 600000,
+   "plan": {
+    "doctors": 2,
+    "packers": 2,
+    "coaches": 4,
+    "reminders": true,
+    "fill_gaps": true
+   },
+   "active": 1587.851479,
+   "cost": 590000
+  },
+  {
+   "budget": 700000,
+   "plan": {
+    "doctors": 3,
+    "packers": 2,
+    "coaches": 1,
+    "reminders": true,
+    "fill_gaps": true
+   },
+   "active": 1868.22534,
+   "cost": 685000
+  },
+  {
+   "budget": 800000,
+   "plan": {
+    "doctors": 3,
+    "packers": 2,
+    "coaches": 4,
+    "reminders": true,
+    "fill_gaps": true
+   },
+   "active": 1882.675864,
+   "cost": 790000
+  },
+  {
+   "budget": 900000,
+   "plan": {
+    "doctors": 4,
+    "packers": 2,
+    "coaches": 1,
+    "reminders": false,
+    "fill_gaps": true
+   },
+   "active": 2038.513315,
+   "cost": 885000
+  },
+  {
+   "budget": 1000000,
+   "plan": {
+    "doctors": 4,
+    "packers": 2,
+    "coaches": 4,
+    "reminders": true,
+    "fill_gaps": true
+   },
+   "active": 2068.601606,
+   "cost": 990000
+  },
+  {
+   "budget": 1100000,
+   "plan": {
+    "doctors": 5,
+    "packers": 2,
+    "coaches": 1,
+    "reminders": false,
+    "fill_gaps": true
+   },
+   "active": 2088.979405,
+   "cost": 1085000
+  },
+  {
+   "budget": 1200000,
+   "plan": {
+    "doctors": 5,
+    "packers": 2,
+    "coaches": 4,
+    "reminders": false,
+    "fill_gaps": true
+   },
+   "active": 2120.082985,
+   "cost": 1190000
+  },
+  {
+   "budget": 1300000,
+   "plan": {
+    "doctors": 5,
+    "packers": 2,
+    "coaches": 6,
+    "reminders": false,
+    "fill_gaps": true
+   },
+   "active": 2135.69087,
+   "cost": 1260000
+  },
+  {
+   "budget": 1400000,
+   "plan": {
+    "doctors": 5,
+    "packers": 2,
+    "coaches": 9,
+    "reminders": false,
+    "fill_gaps": true
+   },
+   "active": 2153.067874,
+   "cost": 1365000
+  },
+  {
+   "budget": 1500000,
+   "plan": {
+    "doctors": 5,
+    "packers": 2,
+    "coaches": 12,
+    "reminders": false,
+    "fill_gaps": true
+   },
+   "active": 2163.285792,
+   "cost": 1470000
+  },
+  {
+   "budget": 1600000,
+   "plan": {
+    "doctors": 5,
+    "packers": 2,
+    "coaches": 15,
+    "reminders": false,
+    "fill_gaps": true
+   },
+   "active": 2165.93551,
+   "cost": 1575000
+  }
+ ],
+ "pilot": {
+  "wait": 7,
+  "missed_without": 0.282131,
+  "missed_with": 0.235539,
+  "people_each": 1384
+ },
+ "teams_compared": 80
+}
