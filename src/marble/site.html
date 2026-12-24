@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patient Marble Run</title>
+<meta name="description" content="Run a weight-loss clinic as a wooden marble machine. Hire doctors, packers and coaches on Rs 10 lakh a month and see how many patients stay.">
+<style>
+:root{--ink:#2b2621;--soft:#675d52;--card:#fffaf1;--line:#e6dac7;--new:#d9573b;--review:#3a68c4;--on:#0f8a80;--coach:#e0a11b;--stop:#8d8197;--btn:#0f5f58}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#ecdcc2;color:var(--ink);font:15px/1.45 "Avenir Next",Nunito,"Segoe UI",system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}
+canvas:active{cursor:grabbing}
+button{font:inherit;color:inherit;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:#bfae93}
+button:focus-visible,input:focus-visible,canvas:focus-visible,a:focus-visible{outline:3px solid #0f8a80;outline-offset:2px}
+button.main{background:var(--btn);color:#fff;border-color:var(--btn);font-weight:600}
+button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{position:fixed;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px #5a42201f}
+#team{left:16px;top:16px;width:288px;padding:16px;max-height:calc(100% - 118px);overflow:auto}
+h1{font-size:21px;line-height:1.15;margin:0 0 4px;letter-spacing:-.01em}
+#team p{margin:0 0 12px;color:var(--soft);font-size:14px}
+.row{display:grid;grid-template-columns:1fr 34px 30px 34px;align-items:center;gap:4px;margin:6px 0}
+.row span small{display:block;color:var(--soft);font-size:12px;line-height:1.2}
+.row button{padding:3px 0;font-size:18px;line-height:1.3}
+.row output{text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.switch{display:flex;gap:10px;align-items:flex-start;margin:9px 0;cursor:pointer}
+.switch input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--btn)}
+.switch small{display:block;color:var(--soft);font-size:12px;line-height:1.25}
+#money{margin:12px 0 10px}
+#money .bar{height:9px;border-radius:9px;background:#efe5d3;overflow:hidden;margin-top:5px}
+#money i{display:block;height:100%;background:var(--btn);border-radius:9px}
+#money.over i{background:var(--new)}
+#money.over b{color:#a93419}
+.pair{display:flex;gap:6px}.pair button{flex:1;padding:7px 6px;font-size:13.5px}
+#score{right:16px;top:16px;width:252px;padding:14px 16px}
+#score .big{font-size:42px;font-weight:750;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#score dl{display:grid;grid-template-columns:1fr auto;gap:5px 10px;margin:12px 0 0;font-size:14px}
+#score dt{display:flex;align-items:center;gap:7px}#score dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums;text-align:right}
+.dot{width:11px;height:11px;border-radius:50%;flex:none}
+#share{margin-top:12px;font-size:13px;color:var(--soft)}
+#share .bar{display:flex;gap:2px;height:12px;margin-top:4px}
+#share .bar i{border-radius:3px;min-width:0}
+#bar{left:50%;transform:translateX(-50%);bottom:16px;padding:9px 12px;display:flex;gap:9px;align-items:center;max-width:calc(100% - 32px)}
+#bar input{width:min(230px,17vw);accent-color:var(--btn)}
+#bar button{white-space:nowrap}
+#day{min-width:64px;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:14px}
+.tag{position:fixed;left:0;top:0;background:#fffaf1ee;border:1px solid var(--line);border-radius:9px;padding:3px 9px;font-size:13px;white-space:nowrap;pointer-events:auto;will-change:transform;line-height:1.3}
+.tag b{font-variant-numeric:tabular-nums}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:22px 24px;width:min(680px,calc(100vw - 24px));max-height:88vh;overflow:auto}
+dialog::backdrop{background:#3d2c1866}
+dialog h2{margin:0 0 6px;font-size:21px;line-height:1.2}dialog h3{margin:22px 0 4px;font-size:16px}
+dialog p{margin:6px 0;max-width:62ch}
+dialog .foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+dialog .close{float:right}
+svg text{font:12px "Avenir Next",Nunito,"Segoe UI",system-ui,sans-serif;fill:var(--soft)}
+svg .v{fill:var(--ink);font-weight:650}
+table{border-collapse:collapse;font-size:14px;margin-top:8px}td,th{padding:5px 14px 5px 0;text-align:left;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.note{color:var(--soft);font-size:13px}
+#say{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:9px 16px;max-width:min(430px,calc(100vw - 32px));opacity:0;transition:opacity .35s;pointer-events:none;text-align:center;font-size:15px}
+#say.on{opacity:1}
+#fold{display:none}
+@media (max-width:900px){#say{top:auto;bottom:86px}}
+@media (max-width:760px){
+ #team{left:8px;right:8px;top:auto;bottom:66px;width:auto;padding:12px 14px;max-height:52%}
+ #team:not(.open)>*:not(#fold){display:none}#team:not(.open){padding:8px}
+ #fold{display:block;width:100%}#team.open #fold{margin-bottom:10px}
+ #score{left:8px;right:8px;top:8px;width:auto;padding:10px 14px}
+ #score .big{font-size:30px}#score dt{white-space:nowrap}#score dl{grid-template-columns:1fr auto 1fr auto;font-size:12.5px;margin-top:8px;gap:3px 8px}#share,.long{display:none}
+ #bar{bottom:8px;width:calc(100% - 16px);max-width:none;justify-content:space-between;gap:5px;padding:7px 8px}#bar button{padding:6px 9px;font-size:13.5px}#bar input{width:auto;flex:1;min-width:40px}
+ #day,#fast,#sound,#scrub{display:none}.tag{font-size:11.5px;padding:2px 7px}#say{bottom:130px}
+}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="A wooden marble machine. Marbles are patients. Drag to turn, scroll to zoom, arrow keys also turn it."></canvas>
+<div id="tags"></div>
+<section class="card" id="team" aria-label="Your team">
+ <button id="fold" aria-expanded="false">Choose your team</button>
+ <h1>Patient Marble Run</h1>
+ <p>Every marble is five patients. You run the clinic on Rs 10 lakh a month. How many stay on treatment for 26 weeks?</p>
+ <div class="row"><span>Doctors<small>16 video visits a day</small></span><button data-k="doctors" data-d="-1" aria-label="One doctor fewer">−</button><output id="o-doctors"></output><button data-k="doctors" data-d="1" aria-label="One doctor more">+</button></div>
+ <div class="row"><span>Packers<small>60 medicine packs a day</small></span><button data-k="packers" data-d="-1" aria-label="One packer fewer">−</button><output id="o-packers"></output><button data-k="packers" data-d="1" aria-label="One packer more">+</button></div>
+ <div class="row"><span>Coaches<small>150 patients each</small></span><button data-k="coaches" data-d="-1" aria-label="One coach fewer">−</button><output id="o-coaches"></output><button data-k="coaches" data-d="1" aria-label="One coach more">+</button></div>
+ <label class="switch"><input type="checkbox" id="reminders"><span>Text people before a visit<small>Costs 50 paise each</small></span></label>
+ <label class="switch"><input type="checkbox" id="fill"><span>Fill missed slots<small>Book extra visits to cover absences</small></span></label>
+ <div id="money"><b id="spend"></b> <span class="note">of Rs 10 lakh</span><div class="bar"><i id="spendbar"></i></div></div>
+ <div class="pair"><button id="usual" title="2 doctors, the rest of the money on coaches">Sign-up team</button><button id="best" title="The best mix found within the budget">Planner's team</button></div>
+</section>
+<section class="card" id="score" aria-label="Results so far">
+ <div class="note">Patients on treatment</div>
+ <div class="big" id="active">0</div>
+ <dl>
+  <dt><i class="dot" style="background:var(--new)"></i><span>Waiting<span class="long"> for a doctor</span></span></dt><dd id="s-queue">0</dd>
+  <dt><i class="dot" style="background:#fff;border:2px solid var(--ink)"></i>Average wait</dt><dd id="s-wait">0 days</dd>
+  <dt><i class="dot" style="background:#e58c76"></i>Never seen</dt><dd id="s-lost">0</dd>
+  <dt><i class="dot" style="background:var(--stop)"></i><span>Stopped<span class="long"> treatment</span></span></dt><dd id="s-stopped">0</dd>
+ </dl>
+ <div id="share">Doctors' time this week<div class="bar"><i id="b-new" style="background:var(--new)"></i><i id="b-rev" style="background:var(--review)"></i></div><span id="sharetext"></span></div>
+</section>
+<div class="card" id="bar">
+ <button class="main" id="play">Pause</button><button id="again">Restart</button>
+ <span id="day">Week 0</span><input type="range" id="scrub" min="0" max="182" value="0" aria-label="Day">
+ <button id="fast" aria-pressed="false">Faster</button><button id="ride" aria-pressed="false">Ride a marble</button><button id="sound" aria-pressed="false" aria-label="Sound">Sound</button><button id="facts">The evidence</button>
+</div>
+<div id="say" role="status" aria-live="polite"></div>
+<dialog id="end"><h2 id="e-title"></h2><p id="e-text"></p><svg id="e-chart" width="100%" viewBox="0 0 600 150" role="img" aria-label="Your result beside two other teams"></svg><p class="note" id="e-tip"></p><div class="foot"><button class="main" id="e-again">Try another team</button><button id="e-facts">The evidence</button><button id="e-close">Look around</button></div></dialog>
+<dialog id="why">
+ <button class="close" id="w-close">Close</button>
+ <h2>The evidence behind the marbles</h2>
+ <p>Two public sources shape the machine. The team's speed, pay and the effect of coaching are assumptions you can question.</p>
+ <h3>Do reminders make people miss more visits?</h3>
+ <div class="pair" style="max-width:380px"><button id="t-all" aria-pressed="true">Everyone together</button><button id="t-same" aria-pressed="false">Same wait</button></div>
+ <svg id="trap" width="100%" viewBox="0 0 600 220" role="img"></svg>
+ <p id="traptext"></p>
+ <h3>When people stop treatment</h3>
+ <svg id="stops" width="100%" viewBox="0 0 600 210" role="img" aria-label="Share still on treatment over two years"></svg>
+ <p id="stoptext"></p>
+ <h3>How many sign-ups can the doctors carry?</h3>
+ <p>The most sign-ups a day that keep the wait at three days or less for 26 weeks. Follow-up reviews are counted, which is why the numbers are so low.</p>
+ <table id="safe"></table>
+ <h3>What this does not show</h3>
+ <p>It is a simulation, not a forecast for any company. The missed visits come from public clinics in Brazil in 2016, and the stopping rates from the United States. Paying patients in India may behave differently. The machine counts who stays, not how well they do, and it gives no medical advice.</p>
+ <p class="note">Sources: Hoppen and Aquarela, <a href="https://www.kaggle.com/datasets/joniarroba/noshowappointments">Medical Appointment No Shows</a> (CC BY-NC-SA 4.0). Rodriguez et al., <a href="https://jamanetwork.com/journals/jamanetworkopen/fullarticle/2829779">JAMA Network Open, 2025</a> (CC BY). Built by Harsh Paswan with AI assistance. <a href="https://github.com/harshpaswanpro/patient-marble-run">Code and method</a>.</p>
+</dialog>
+<script>
+"use strict";
+const D=/*DATA*/null;
+const $=id=>document.getElementById(id),DAYS=D.programme.days,CYCLE=D.programme.review_every_days,PER=5;
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const fmt=x=>Math.round(x).toLocaleString("en-IN");
+
+/* ---------- the model: the same rules as model.py ---------- */
+const RISK=Array.from({length:DAYS+1},(_,i)=>1-Math.exp((i/D.scale)**D.shape-((i+1)/D.scale)**D.shape));
+const missAt=(w,on)=>w<=0?0:D.miss[Math.min(w,DAYS)]*(on&&w>=3?D.ratio:1);
+class Clinic{
+ constructor(signups=D.programme.bookings_per_day){this.t=0;this.signups=signups;this.queue=new Float64Array(2*DAYS);this.on=new Float64Array(DAYS+1);this.medicine=0;this.late=0;this.share=0;
+  this.sum={booked:0,lost:0,unsuitable:0,started:0,stopped:0,texts:0};this.last={wait:0,queue:0,active:0,seenNew:0,seenReview:0};this.week=[]}
+ step(p){
+  const T=D.team,q=this.queue,on=this.on,t=this.t,slots=p.doctors*T.slots_per_doctor,packs=p.packers*T.packs_per_packer,calls=p.coaches*T.patients_per_coach;
+  const room=slots/(1-(p.fill?this.share:0));let ahead=0,total=0,waited=0,texts=0;const absent=[0,0],came=[0,0];
+  for(let i=0;i<2*t;i++){const have=q[i];if(!have)continue;const b=Math.min(Math.max(room-ahead,0),have);ahead+=have;if(!b)continue;
+   q[i]=have-b;const w=t-(i>>1),gone=b*missAt(w,p.reminders);absent[i&1]+=gone;came[i&1]+=b-gone;total+=b;waited+=b*w;if(p.reminders&&w>=3)texts+=b}
+  this.share=total?(absent[0]+absent[1])/total:0;
+  const back=[absent[0]*D.rebooked,absent[1]*D.rebooked],approved=came[1]*D.programme.approved;
+  let due=0;for(let a=CYCLE;a<=DAYS;a+=CYCLE)due+=on[a];
+  this.late+=due;const sent=Math.min(this.late,packs);this.late-=sent;const first=Math.min(this.medicine,packs-sent);this.medicine+=approved-first;
+  let before=0,stopped=0;
+  for(let a=0;a<=DAYS;a++){const h=on[a];if(!h)continue;const cared=Math.min(Math.max(calls-before,0),h);before+=h;const g=h*RISK[a]*(1-T.coach_effect*cared/h);on[a]=h-g;stopped+=g}
+  for(let a=DAYS;a>0;a--)on[a]=on[a-1];on[0]=first;
+  let review=0,active=0;for(let a=CYCLE;a<=DAYS;a+=CYCLE)review+=on[a];for(const v of on)active+=v;
+  q[2*t]+=back[0]+review;q[2*t+1]+=back[1]+this.signups;
+  let queue=0;for(const v of q)queue+=v;
+  const s=this.sum,lost=absent[1]-back[1];s.booked+=this.signups;s.lost+=lost;s.unsuitable+=came[1]-approved;s.started+=first;s.stopped+=stopped;s.texts+=texts;
+  this.t++;this.last={wait:total?waited/total:0,queue,active,seenNew:came[1],seenReview:came[0]};
+  this.week.push(this.last);if(this.week.length>7)this.week.shift();
+  return{arrive:this.signups,lost,skipped:absent[0]-back[0],backNew:back[1],backReview:back[0],approved,unsuitable:came[1]-approved,seenReview:came[0],first,stopped,review};
+ }}
+const teamOf=n=>{const p=D.teams[n].plan;return{doctors:p.doctors,packers:p.packers,coaches:p.coaches,reminders:p.reminders,fill:p.fill_gaps}};
+window.prove=()=>{let worst=0;for(const n of["usual","chosen"]){const c=new Clinic(),p=teamOf(n);for(let t=0;t<DAYS;t++){c.step(p);if(t%7===6){const i=(t-6)/7;for(const k of["active","wait","queue"])worst=Math.max(worst,Math.abs(c.last[k]-D.proof[n][k][i]))}}}return worst};
+
+/* ---------- small maths ---------- */
+const V={add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul:(a,s)=>[a[0]*s,a[1]*s,a[2]*s],dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+ cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len:a=>Math.hypot(a[0],a[1],a[2]),norm:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]},mix:(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]};
+const mat={mul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s}return o},
+ persp(f,a,n,z){const t=1/Math.tan(f/2);return new Float32Array([t/a,0,0,0,0,t,0,0,0,0,(z+n)/(n-z),-1,0,0,2*z*n/(n-z),0])},
+ ortho(s,n,z){return new Float32Array([1/s,0,0,0,0,1/s,0,0,0,0,-2/(z-n),0,0,0,-(z+n)/(z-n),1])},
+ look(e,c,u){const z=V.norm(V.sub(e,c)),x=V.norm(V.cross(u,z)),y=V.cross(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-V.dot(x,e),-V.dot(y,e),-V.dot(z,e),1])}};
+let seed=11;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+const hex=h=>[1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255)**2.2);
+function curve(p,t){const n=p.length-1,f=Math.min(Math.max(t,0),1)*n,i=Math.min(Math.floor(f),n-1),u=f-i,a=p[Math.max(i-1,0)],b=p[i],c=p[i+1],d=p[Math.min(i+2,n)];
+ return[0,1,2].map(k=>.5*(2*b[k]+(c[k]-a[k])*u+(2*a[k]-5*b[k]+4*c[k]-d[k])*u*u+(3*b[k]-a[k]-3*c[k]+d[k])*u*u*u))}
+
+/* ---------- where everything stands ---------- */
+const HX=3.4,HR=2.5,HOP={x0:-6,x1:-3.4,z:.36,y:8.75,top:10.5},R=.092;
+const turn=(age,r=HR)=>{const a=Math.PI+age/CYCLE*Math.PI*2;return[HX+Math.cos(a)*r,7.1-age/CYCLE,Math.sin(a)*r]};
+const NX=13,NZ=4,NY=9,INSIDE=NX*NZ*NY,SPOT=[];
+for(let i=0;i<1400;i++){
+ if(i<INSIDE){const y=Math.floor(i/(NX*NZ)),k=i%(NX*NZ),z=Math.floor(k/NX),x=k%NX,o=y&1?.05:-.05;SPOT.push([HOP.x0+.17+x*.189+o+(rnd()-.5)*.03,HOP.y+R+y*.172,-.27+z*.18+(rnd()-.5)*.03])}
+ else{const k=i-INSIDE,r=.35+Math.sqrt(k)*.105,a=k*2.39996;SPOT.push([-4.6+Math.cos(a)*r*1.35,R,4.1+Math.sin(a)*r*.62])}}
+const PATH={
+ enter:[[-10.5,12.6,-1.2],[-9,12.1,-.8],[-7.4,11.6,-.3],[-6,11.15,0],[-5.2,10.7,0]],
+ lift:y=>[[HX,y,0],[HX,(y+9)/2,0],[HX,9,0],[HX,11.6,0],[2,11.75,0],[-.5,11.5,0],[-3,11.1,0],[-4.2,10.7,0]],
+ miss:[[-6.35,7.95,.05],[-7.3,7.2,.2],[-7.8,5.6,.7],[-7.3,4,1.4],[-6.5,2.5,1.9],[-5.7,1.2,2]],
+ pack:[[-3.3,7.95,.05],[-2.4,7.75,.05],[-1.7,7.6,.05]],
+ start:[[-.95,7.5,0],[-.2,7.36,0],[.5,7.2,0],[.9,7.1,0]]};
+const gateX=(i,n)=>HOP.x0+.25+(HOP.x1-HOP.x0-.5)*(n>1?i/(n-1):.5);
+const PACKSPOT=i=>[-2.12+(i%7)*.18,7.32+R+Math.floor(i/21)*.17,-.3+(Math.floor(i/7)%3)*.2];
+const MISSSPOT=i=>[-6.35+(i%19)*.19+(rnd()-.5)*.05,.1+R+Math.floor(i/114)*.17,1.42+(Math.floor(i/19)%6)*.2];
+const STOPSPOT=()=>{const a=rnd()*Math.PI*2,r=3.18+Math.sqrt(rnd())*.85;return[HX+Math.cos(a)*r,.1+R+(rnd()<.25?.15:0),Math.sin(a)*r]};
+
+/* ---------- geometry ---------- */
+const WOOD=0,PAINT=1,MARBLE=2,WALL=3;
+class Mesh{constructor(){this.v=[];this.i=[]}
+ vert(p,n,c,m){this.v.push(...p,...n,...c,m);return this.v.length/10-1}
+ quad(a,b,c,d,col,m){const n=V.norm(V.cross(V.sub(b,a),V.sub(d,a))),k=this.vert(a,n,col,m);this.vert(b,n,col,m);this.vert(c,n,col,m);this.vert(d,n,col,m);this.i.push(k,k+1,k+2,k,k+2,k+3)}
+ box(x0,y0,z0,x1,y1,z1,c,m=WOOD){this.quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],c,m);this.quad([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],c,m);this.quad([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],c,m);
+  this.quad([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],c,m);this.quad([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],c,m);this.quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],c,m)}
+ /* a shape turned on a lathe: pairs of radius and height */
+ lathe(prof,at,c,m=WOOD,seg=20){for(let j=0;j<prof.length-1;j++){const[r0,y0,c0]=prof[j],[r1,y1]=prof[j+1],dx=r1-r0,dy=y1-y0,l=Math.hypot(dx,dy)||1,base=this.v.length/10,col=c0||c;
+   for(let s=0;s<=seg;s++){const a=s/seg*Math.PI*2,x=Math.cos(a),z=Math.sin(a),n=[x*dy/l,-dx/l,z*dy/l];this.vert([at[0]+x*r0,at[1]+y0,at[2]+z*r0],n,col,m);this.vert([at[0]+x*r1,at[1]+y1,at[2]+z*r1],n,col,m)}
+   for(let s=0;s<seg;s++){const k=base+s*2;this.i.push(k,k+1,k+3,k,k+3,k+2)}}}
+ ball(at,r,c,m,seg=16){const p=[];for(let i=0;i<=seg/2;i++){const a=i/(seg/2)*Math.PI;p.push([Math.sin(a)*r,-Math.cos(a)*r])}const k=this.v.length;this.lathe(p,at,c,m,seg);for(let i=k;i<this.v.length;i+=10){const n=V.norm([this.v[i]-at[0],this.v[i+1]-at[1],this.v[i+2]-at[2]]);for(let j=0;j<3;j++)this.v[i+3+j]=n[j]}}
+ post(x,z,y0,y1,r,c){this.lathe([[r*1.7,0],[r*1.7,.12],[r,.2],[r,y1-y0]],[x,y0,z],c)}
+ /* an open wooden channel along a path */
+ channel(at,n,w,c,edge,side=null){const rows=[];for(let i=0;i<=n;i++){const t=i/n,p=at(t),q=V.norm(V.sub(at(Math.min(t+.002,1)),at(Math.max(t-.002,0))));const s=side?V.norm(side(t)):V.norm(V.cross(q,[0,1,0]));rows.push([p,s])}
+  const pt=(r,u,h)=>[r[0][0]+r[1][0]*u,r[0][1]-R+h,r[0][2]+r[1][2]*u];
+  for(let i=0;i<n;i++){const a=rows[i],b=rows[i+1],h=w/2,e=.07;const strip=(u0,h0,u1,h1,col)=>this.quad(pt(a,u0,h0),pt(a,u1,h1),pt(b,u1,h1),pt(b,u0,h0),col,WOOD);
+   strip(-h,0,h,0,c);strip(h,-.09,-h,-.09,c);
+   strip(-h-e,-.09,-h-e,.16,edge);strip(-h-e,.16,-h,.16,edge);strip(-h,.16,-h,0,edge);
+   strip(h,0,h,.16,edge);strip(h,.16,h+e,.16,edge);strip(h+e,.16,h+e,-.09,edge)}}}
+const oak=hex("#d9ab6d"),pale=hex("#eccb95"),dark=hex("#a8713c"),tray=hex("#c48f55"),white=hex("#fbf6ec"),teal=hex("#0f8a80"),coral=hex("#d9573b"),blue=hex("#3a68c4"),amber=hex("#e0a11b"),plum=hex("#8d8197"),skin=hex("#d79f76"),mint=hex("#a9d6c5");
+function world(){const m=new Mesh();
+ m.box(-13,-.5,-7.5,14,0,8.5,dark);m.quad([-30,-9,-7.6],[30,-9,-7.6],[30,26,-7.6],[-30,26,-7.6],hex("#f0dfc2"),WALL);
+ m.quad([-30,-9,30],[30,-9,30],[30,-9,-8],[-30,-9,-8],hex("#caa67a"),WALL);
+ /* helix, one full turn for every four weeks */
+ m.channel(t=>turn(t*DAYS),560,.62,pale,oak,t=>{const p=turn(t*DAYS);return[p[0]-HX,0,p[2]]});
+ for(let k=0;k<4;k++){const a=k*Math.PI/2+.5;m.post(HX+Math.cos(a)*2.98,Math.sin(a)*2.98,0,7.6,.07,oak)}
+ m.lathe([[0,0],[4.25,0],[4.25,.34],[4.12,.34],[4.12,.1],[3.02,.1],[3.02,.34],[2.92,.34],[2.92,.1],[0,.1]],[HX,0,0],tray,WOOD,56);
+ for(let k=0;k<3;k++){const a=k*2.094+.3;m.lathe([[.03,0],[.03,11.7]],[HX+Math.cos(a)*.2,.1,Math.sin(a)*.2],blue,PAINT,8)}
+ for(let y=1;y<11.6;y+=1.2)m.lathe([[.19,0],[.25,0],[.25,.05],[.19,.05]],[HX,y,0],blue,PAINT,18);
+ m.lathe([[0,0],[1.5,0],[1.5,.1],[0,.1]],[HX,7.55,0],mint,PAINT,36);
+ const lift=PATH.lift(0).slice(3);m.channel(t=>curve(lift,t),40,.26,blue,blue);m.post(-.5,-.05,0,11.25,.07,oak);
+ /* hopper and doctors' balcony */
+ const{x0,x1,z,y,top}=HOP;
+ m.box(x0-.1,y-.1,-z-.1,x1+.1,y,z+.1,oak);m.box(x0-.12,y-.1,-z-.12,x0,top,z+.12,oak);m.box(x1,y-.1,-z-.12,x1+.12,top,z+.12,oak);m.box(x0,y,-z-.1,x1,top,-z,pale);
+ m.box(x0-.35,7.12,.45,x1+.35,7.24,1.35,mint,PAINT);m.box(x0-.35,7.24,1.3,x1+.35,7.42,1.35,white,PAINT);
+ m.channel(t=>[x1+.4-(1-t)*3.4,7.93+(1-t)*.12,.05],10,.5,pale,oak);
+ for(const[px,pz]of[[x0-.2,-.6],[x1+.2,-.6],[x0-.2,1.1],[x1+.2,1.1]])m.post(px,pz,0,pz<0?y:7.12,.09,oak);
+ m.channel(t=>curve(PATH.enter,t*.96),30,.34,coral,coral);m.post(-8.6,-.7,0,11.8,.08,oak);
+ m.channel(t=>curve(PATH.pack,t),12,.5,pale,oak);
+ m.channel(t=>curve(PATH.miss,t),46,.36,pale,coral);m.post(-7.8,.7,0,5.45,.06,oak);
+ /* packing bench */
+ m.box(-2.35,7.2,-.5,-.95,7.3,.5,tray);m.box(-2.35,7.3,-.5,-.95,7.5,-.42,oak);m.box(-2.35,7.3,.42,-.95,7.5,.5,oak);m.box(-2.6,6.95,.55,-.7,7.05,1.3,mint,PAINT);
+ for(const[px,pz]of[[-2.2,-.35],[-1.1,-.35],[-1.65,1]])m.post(px,pz,0,pz<0?7.2:6.95,.07,oak);
+ m.channel(t=>curve(PATH.start,t),14,.5,pale,oak);
+ /* tray for people who never saw a doctor */
+ m.box(-6.55,0,1.2,-2.75,.1,2.65,tray);m.box(-6.55,.1,1.2,-2.75,.34,1.3,coral,PAINT);m.box(-6.55,.1,2.55,-2.75,.34,2.65,coral,PAINT);m.box(-6.65,0,1.2,-6.55,.34,2.65,coral,PAINT);m.box(-2.75,0,1.2,-2.65,.34,2.65,coral,PAINT);
+ /* the workshop */
+ m.lathe([[0,0],[.62,0],[.7,1.5],[.62,1.5],[.55,.1],[0,.1]],[-10.6,0,-2.4],teal,PAINT,28);
+ [["#d9573b",.2,2.6],["#e0a11b",-.18,2.9],["#3a68c4",.02,3.2]].forEach(([c,o,h],i)=>m.lathe([[.085,0],[.085,h],[.03,h+.22,skin],[0,h+.3]],[-10.6+o,.12,-2.4+(i-1)*.2],hex(c),PAINT,7));
+ m.lathe([[0,0],[.75,0],[1,1.4],[.88,1.4],[.8,1.25,hex("#4b3524")],[0,1.25]],[11.2,0,-3.4],coral,PAINT,28);
+ for(let i=0;i<15;i++){const a=i*2.4,l=1.5+rnd()*1.2,x=11.2+Math.cos(a)*.15,z2=-3.4+Math.sin(a)*.15,tip=[x+Math.cos(a)*l*.75,1.2+l*1.15,z2+Math.sin(a)*l*.75],mid=[x+Math.cos(a)*l*.32,1.2+l*.75,z2+Math.sin(a)*l*.32],s=[-Math.sin(a)*.24,0,Math.cos(a)*.24],g=hex(i%2?"#4f8a4c":"#77a85a"),b0=[x,1.2,z2];
+  for(const f of[1,-1]){m.quad(b0,V.add(mid,V.mul(s,f)),tip,V.add(mid,V.mul(s,-f)),g,PAINT)}}
+ [["#3a68c4",8.6,3.9,.95,.3],["#e0a11b",9.75,4.5,.8,.9],["#d9573b",9.1,4.15,.7,.5,.95]].forEach(([c,x,z2,s,,y2=0])=>m.box(x-s/2,y2,z2-s/2,x+s/2,y2+s,z2+s/2,hex(c),PAINT));
+ m.box(-10.9,0,3.4,-8.2,.12,5.3,white,PAINT);m.box(-10.8,.12,3.5,-8.3,.14,5.2,hex("#fffdf6"),PAINT);
+ for(let i=0;i<6;i++)m.box(-10.6,.14,3.75+i*.24,-10.6+1.2+rnd()*.9,.146,3.78+i*.24,plum,PAINT);
+ return m}
+function doll(){const m=new Mesh(),w=[1,1,1];m.lathe([[0,0],[.2,0],[.24,.06],[.2,.38],[.1,.5],[0,.52]],[0,0,0],w,PAINT,18);m.ball([0,.66,0],.17,[1.6,1.3,1.1].map((v,i)=>skin[i]*v),4,14);m.lathe([[.178,0],[.15,.1],[.07,.17],[0,.18]],[0,.68,-.01],hex("#4a3022"),4,14);return m}
+function sphere(seg){const m=new Mesh();m.ball([0,0,0],1,[1,1,1],MARBLE,seg);return m}
+
+/* ---------- drawing ---------- */
+const canvas=$("c"),gl=canvas.getContext("webgl2",{antialias:true});
+const VS=`#version 300 es
+layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec3 c;layout(location=3)in float m;layout(location=4)in vec4 at;layout(location=5)in vec4 tint;layout(location=6)in vec2 spin;
+uniform mat4 vp,sun;out vec3 w,N,L,C;out vec4 S;flat out float M;
+vec3 rot(vec3 v){float a=sin(spin.y),b=cos(spin.y);v=vec3(v.x,v.y*b-v.z*a,v.y*a+v.z*b);a=sin(spin.x);b=cos(spin.x);return vec3(v.x*b+v.z*a,v.y,-v.x*a+v.z*b);}
+void main(){L=p;w=rot(p)*at.w+at.xyz;N=rot(n);C=m>3.5?c:c*tint.rgb;M=m>3.5?1.:m;S=sun*vec4(w,1);gl_Position=vp*vec4(w,1);}`;
+const FS=`#version 300 es
+precision highp float;precision highp sampler2DShadow;in vec3 w,N,L,C;in vec4 S;flat in float M;uniform vec3 eye,dir;uniform sampler2DShadow map;out vec4 o;
+float h(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float shade(vec3 n){vec3 s=S.xyz/S.w*.5+.5;if(any(lessThan(s,vec3(0)))||any(greaterThan(s,vec3(1))))return 1.;float b=.0012+.002*(1.-max(dot(n,dir),0.)),t=0.;for(int x=-1;x<2;x++)for(int y=-1;y<2;y++)t+=texture(map,vec3(s.xy+vec2(x,y)/2048.*1.4,s.z-b));return t/9.;}
+void main(){vec3 n=normalize(N),v=normalize(eye-w);if(M<1.5&&dot(n,v)<0.)n=-n;vec3 c=C;float gloss=.12,pw=24.;
+if(M<.5){vec3 q=w.y<.01?w.zyx*vec3(1.6,1.,.18):w*vec3(.5,3.2,2.2);float g=ns(q*2.2+ns(q)*2.5);float r=.5+.5*sin((q.x+g*1.3)*9.);c*=.82+.2*g+.1*r;}
+if(M>2.5){vec2 q=w.xy-vec2(w.z*.0-1.,8.);q=mat2(.98,.17,-.17,.98)*q;vec2 a=abs(q);float win=smoothstep(4.2,3.7,a.x)*smoothstep(5.6,5.1,a.y)*smoothstep(.09,.3,abs(q.x))*smoothstep(.09,.3,abs(abs(q.y)-1.7));c*=.8+.32*win;c*=1.-.05*ns(w*3.);
+ float s=shade(vec3(0,0,1));c*=.78+.22*s;o=vec4(pow(c,vec3(.4545)),1);return;}
+float roll=0.;if(M>1.5){vec3 l=normalize(L);float band=smoothstep(.16,.05,abs(l.y+.32*sin(atan(l.z,l.x)*2.)));c=mix(c,mix(c,vec3(1),.72),band);gloss=.9;pw=90.;}
+float s=shade(n),d=max(dot(n,dir),0.);vec3 sky=mix(vec3(.62,.47,.34),vec3(.92,.93,1.),n.y*.5+.5);
+float ao=clamp(.62+w.y*.045,.6,1.);vec3 col=c*(d*s*vec3(1.55,1.4,1.16)+sky*.52*ao);
+vec3 hv=normalize(dir+v);col+=gloss*pow(max(dot(n,hv),0.),pw)*s*vec3(1.,.95,.85);
+if(M>1.5){float f=pow(1.-max(dot(n,v),0.),3.);col+=f*vec3(.5,.47,.42)*.7;col+=c*.16;}
+col=col/(1.+col*.16);o=vec4(pow(col,vec3(.4545)),1);}`;
+const FS0=`#version 300 es
+precision highp float;out vec4 o;void main(){o=vec4(1);}`;
+const FSG=`#version 300 es
+precision highp float;in vec3 w,N,L,C;in vec4 S;flat in float M;uniform vec3 eye;out vec4 o;void main(){float f=pow(1.-abs(dot(normalize(N),normalize(eye-w))),2.);float k=smoothstep(.06,.0,abs(fract((w.x+w.y)*.28)-.5)-.05);o=vec4(vec3(.93,1.,1.),.1+.35*f+.1*k);}`;
+let prog,progS,progG,U={},US={},UG={},shadowTex,shadowFbo,G={};
+function compile(vs,fs){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p}
+function upload(mesh,max){const vao=gl.createVertexArray();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(mesh.v),gl.STATIC_DRAW);
+ [[3,0],[3,12],[3,24],[1,36]].forEach(([n,o],i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,40,o)});
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(mesh.i),gl.STATIC_DRAW);
+ const inst=gl.createBuffer(),data=new Float32Array(max*10);gl.bindBuffer(gl.ARRAY_BUFFER,inst);gl.bufferData(gl.ARRAY_BUFFER,data.byteLength,gl.DYNAMIC_DRAW);
+ [[4,0],[4,16],[2,32]].forEach(([n,o],i)=>{gl.enableVertexAttribArray(4+i);gl.vertexAttribPointer(4+i,n,gl.FLOAT,false,40,o);gl.vertexAttribDivisor(4+i,1)});
+ return{vao,inst,data,count:mesh.i.length,n:0,max,
+  put(p,s,c,yaw=0,roll=0){if(this.n>=max)return;const o=this.n++*10,d=this.data;d[o]=p[0];d[o+1]=p[1];d[o+2]=p[2];d[o+3]=s;d[o+4]=c[0];d[o+5]=c[1];d[o+6]=c[2];d[o+7]=1;d[o+8]=yaw;d[o+9]=roll},
+  send(){gl.bindBuffer(gl.ARRAY_BUFFER,inst);gl.bufferSubData(gl.ARRAY_BUFFER,0,data.subarray(0,this.n*10))},
+  draw(){if(!this.n)return;gl.bindVertexArray(vao);gl.drawElementsInstanced(gl.TRIANGLES,this.count,gl.UNSIGNED_INT,0,this.n)}}}
+const SUN=V.norm([-.5,.95,.8]);let sunM;
+function start(){
+ prog=compile(VS,FS);progS=compile(VS,FS0);progG=compile(VS,FSG);for(const k of["vp","sun","eye","dir","map"])U[k]=gl.getUniformLocation(prog,k);US.vp=gl.getUniformLocation(progS,"vp");UG.vp=gl.getUniformLocation(progG,"vp");UG.eye=gl.getUniformLocation(progG,"eye");
+ G.world=upload(world(),1);G.world.put([0,0,0],1,[1,1,1]);G.world.send();G.ball=upload(sphere(22),2600);G.far=upload(sphere(12),2600);G.doll=upload(doll(),64);
+ const g=new Mesh();g.quad([HOP.x0,HOP.y,HOP.z],[HOP.x1,HOP.y,HOP.z],[HOP.x1,HOP.top-.1,HOP.z],[HOP.x0,HOP.top-.1,HOP.z],[1,1,1],PAINT);G.glass=upload(g,1);G.glass.put([0,0,0],1,[1,1,1]);G.glass.send();
+ shadowTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,shadowTex);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,2048,2048);
+ for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+ shadowFbo=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,shadowFbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,shadowTex,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ const c=[0,4,0];sunM=mat.mul(mat.ortho(13,1,50),mat.look(V.add(c,V.mul(SUN,25)),c,[0,1,0]));gl.enable(gl.DEPTH_TEST)}
+const cam={yaw:.12,pitch:.2,dist:22,at:[-.6,4.95,0],to:null,eye:[0,0,0],m:null};
+function view(){const a=innerWidth/innerHeight,wide=innerWidth>760;let e,c;
+ if(rideM&&rideM.pos){const p=rideM.pos,d=rideM.dir||[1,0,0],flat=V.norm([d[0],0,d[2]]);const want=V.add(p,V.add(V.mul(flat,-1.15),[0,.62,0]));rideEye=rideEye?V.mix(rideEye,want,calm?1:.12):want;rideAt=rideAt?V.mix(rideAt,V.add(p,V.mul(flat,.7)),calm?1:.2):p;e=rideEye;c=rideAt}
+ else{rideEye=rideAt=null;const d=cam.dist*(a<1?1.55/Math.max(a,.42)*.62:a<1.5?1.5/a:1),cp=Math.cos(cam.pitch);c=cam.at;e=V.add(c,[Math.sin(cam.yaw)*cp*d,Math.sin(cam.pitch)*d,Math.cos(cam.yaw)*cp*d])}
+ cam.eye=e;let P=mat.persp(.72,a,.1,90);if(!rideM&&wide){P[8]=-.0}cam.m=mat.mul(P,mat.look(e,c,[0,1,0]))}
+let near=false,sharp=1,slow=0,lane=0,rideM=null,rideEye=null,rideAt=null;
+function draw(){const r=Math.min(devicePixelRatio||1,innerWidth<760?1.5:2)*sharp,W=Math.round(innerWidth*r),H=Math.round(innerHeight*r);if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
+ view();gl.bindFramebuffer(gl.FRAMEBUFFER,shadowFbo);gl.viewport(0,0,2048,2048);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(progS);gl.uniformMatrix4fv(US.vp,false,sunM);for(const k of["world","far","doll"])G[k].draw();
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.clearColor(.9,.82,.69,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(prog);gl.uniformMatrix4fv(U.vp,false,cam.m);gl.uniformMatrix4fv(U.sun,false,sunM);gl.uniform3fv(U.eye,cam.eye);gl.uniform3fv(U.dir,SUN);gl.uniform1i(U.map,0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,shadowTex);
+ for(const k of["world",near?"ball":"far","doll"])G[k].draw();
+ gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.useProgram(progG);gl.uniformMatrix4fv(UG.vp,false,cam.m);gl.uniform3fv(UG.eye,cam.eye);G.glass.draw();gl.depthMask(true);gl.disable(gl.BLEND)}
+
+/* ---------- marbles follow the model's counts ---------- */
+const COL={new:hex("#e0603f"),review:hex("#3f72d8"),on:hex("#16a194"),coached:hex("#efb02a"),stopped:hex("#8d8197"),lost:hex("#d98d7b"),pack:hex("#7fc7a5")};
+let clinic,plan=teamOf("usual"),now=0,marbles,queue,medicine,helix,resting,owed,playing=true,fast=false,ended=false,overspent=false,wokeAt={};
+function reset(){clinic=new Clinic();now=0;seed=11;marbles=new Set();queue=[];medicine=[];helix=[];resting={lost:0};owed={};ended=false;overspent=cost()>D.budget;rideM=null;wokeAt={};shown={};$("ride").setAttribute("aria-pressed","false")}
+const fly=(m,pts,days,after)=>{m.fly={pts,t:0,days,after}};
+function spawn(kind,pos){const m={kind,pos:pos.slice(),roll:rnd()*6,lane:(rnd()-.5)*.42,tilt:rnd()*6,size:R};marbles.add(m);return m}
+function owe(k,x){owed[k]=(owed[k]||0)+x/PER;const n=Math.floor(owed[k]+1e-9);owed[k]-=n;return n}
+function take(kind){const i=queue.findIndex(m=>m.kind===kind&&!m.fly);const j=i<0?queue.findIndex(m=>m.kind===kind):i;return j<0?null:queue.splice(j,1)[0]}
+function each(k,x,make){let n=owe(k,x);while(n>0&&make())n--;owed[k]+=n}
+function day(){
+ const f=clinic.step(plan),n=plan.doctors,via=()=>{const g=Math.floor(rnd()*n);wokeAt["d"+g]=now;return[gateX(g,n),8.05,.05]};
+ each("lost",f.lost,()=>{const m=take("new");if(!m)return false;const i=resting.lost++;m.kind="lost";fly(m,[m.pos,via(),...PATH.miss,MISSSPOT(i)],2.2);return true});
+ for(const[k,x]of[["review",f.backReview],["new",f.backNew]])each("back"+k,x,()=>{const m=take(k);if(!m)return false;const g=via();queue.push(m);fly(m,[m.pos,g,[-2.9,8.4,.9],[-2.5,9.9,1.1],[-3.3,11.2,.5],[-4,10.8,0]],1.8);return true});
+ each("seen",f.seenReview,()=>{const m=take("review");if(!m)return false;fly(m,[m.pos,via(),[gateX(0,1),7.7,1]],1,()=>marbles.delete(m));m.fade=true;return true});
+ each("skip",f.skipped,()=>{const m=take("review");if(!m)return false;fly(m,[m.pos,via(),[-6.2,7.9,.6],[-6.9,7.2,.9]],1,()=>marbles.delete(m));m.fade=true;return true});
+ each("not",f.unsuitable,()=>{const m=take("new");if(!m)return false;fly(m,[m.pos,via(),[gateX(0,1),7.7,1]],1,()=>marbles.delete(m));m.fade=true;return true});
+ each("ok",f.approved,()=>{const m=take("new");if(!m)return false;m.kind="pack";medicine.push(m);fly(m,[m.pos,via(),...PATH.pack],1);return true});
+ each("first",f.first,()=>{const m=medicine.shift();if(!m)return false;m.kind="on";const i=lane++;m.lane=(i%3-1)*.2;m.start=now+.6+(i%4)*.22;helix.push(m);wokeAt["p"+Math.floor(rnd()*plan.packers)]=now;fly(m,[m.pos,...PATH.start],.6);return true});
+ each("stopped",f.stopped,()=>{let sum=0;for(const m of helix)sum+=RISK[Math.max(0,Math.min(DAYS,Math.floor(now-m.start)))];let x=rnd()*sum,i=0;for(;i<helix.length-1;i++){x-=RISK[Math.max(0,Math.min(DAYS,Math.floor(now-helix[i].start)))];if(x<=0)break}
+  const m=helix.splice(i,1)[0];if(!m)return false;m.kind="stopped";const e=STOPSPOT(),a=m.pos,out=[(a[0]-HX)*.35,.22,a[2]*.35];fly(m,[a,V.add(a,out),[e[0],Math.max(e[1],a[1]*.45),e[2]],e],Math.min(1.6,.6+a[1]*.13));if(rideM===m)say("This group stopped treatment.");return true});
+ each("due",f.review,()=>{const at=helix.filter(m=>{const a=now-m.start;return a>=CYCLE-1&&a%CYCLE<1.5});const s=at.length?at[Math.floor(rnd()*at.length)].pos:turn(CYCLE*(1+Math.floor(rnd()*Math.max(1,Math.floor(now/CYCLE)-1))));const m=spawn("review",s);queue.push(m);fly(m,[s,...PATH.lift(s[1])],2.4);return true});
+ each("arrive",f.arrive,()=>{const m=spawn("new",PATH.enter[0]);queue.push(m);fly(m,PATH.enter,1+rnd()*.5);return true});
+ if(sound.on&&playing)sound.tick(f);
+}
+function advance(dd){const end=Math.min(now+dd,DAYS);while(clinic.t<end){now=clinic.t;day();if(clinic.t>=DAYS)break}now=end;move(dd)}
+function move(dd){
+ const inq=1-Math.exp(-dd*4);helix.sort((a,b)=>b.start-a.start);const calls=plan.coaches*D.team.patients_per_coach/PER;helix.forEach((m,i)=>m.coached=i<calls);
+ queue.forEach((m,i)=>m.slot=i);medicine.forEach((m,i)=>m.slot=i);
+ for(const m of marbles){const old=m.pos;let p;
+  if(m.fly){const f=m.fly;f.t+=dd/f.days;if(f.t>=1){p=f.pts[f.pts.length-1];m.fly=null;if(f.after)f.after()}else{p=curve(f.pts,f.t);if(m.fade&&f.t>.66)m.size=R*Math.max(0,(1-f.t)/.34)}}
+  else if(m.kind==="on"){const a=Math.max(0,now-m.start);p=turn(a,HR+m.lane)}
+  else if(m.kind==="new"||m.kind==="review")p=V.mix(old,SPOT[Math.min(m.slot,SPOT.length-1)],inq);
+  else if(m.kind==="pack")p=V.mix(old,PACKSPOT(Math.min(m.slot,60)),inq);
+  else p=old;
+  const d=V.sub(p,old),l=V.len(d);if(l>1e-4){m.roll+=Math.min(l,1)/R;m.dir=m.dir?V.norm(V.mix(m.dir,V.norm(d),.35)):V.norm(d);m.yaw=Math.atan2(d[0],d[2])}m.pos=p}
+}
+function seek(d){const keep=d;reset();while(clinic.t<keep){now=clinic.t;day();now=clinic.t;move(1)}now=keep;for(let i=0;i<6;i++)move(1);hud(true)}
+function fillScene(time){
+ near=!!rideM||cam.dist<12;const b=near?G.ball:G.far;b.n=0;for(const m of marbles)b.put(m.pos,m.size,m.kind==="on"&&m.coached?COL.coached:COL[m.kind],m.yaw??m.tilt,m.roll);b.send();
+ if(near){G.far.data.set(b.data.subarray(0,b.n*10));G.far.n=b.n;G.far.send()}
+ const d=G.doll;d.n=0;const nod=k=>{const a=now-(wokeAt[k]??-9);return a>=0&&a<.8?Math.sin(a/.8*Math.PI)*.35:0};
+ for(let i=0;i<plan.doctors;i++)d.put([gateX(i,plan.doctors),7.24,.88],1,white,0,-nod("d"+i));
+ for(let i=0;i<plan.packers;i++)d.put([-2.35+(plan.packers>1?i*1.4/(plan.packers-1):.7),7.05,.92],.92,teal.map(v=>v*1.6),0,-nod("p"+i));
+ const nc=Math.min(plan.coaches,30);for(let i=0;i<nc;i++){const ring=i<12?1.18:i<20?.72:1.18,cnt=i<12?Math.min(nc,12):i<20?Math.min(nc-12,8):nc-20,a=i/cnt*Math.PI*2+.4+(i>=20?.26:0);d.put([HX+Math.cos(a)*ring,7.65,Math.sin(a)*ring],.8,amber,Math.PI/2-a,calm?0:Math.sin(time*.0022+i*1.7)*.07)}
+ d.send()}
+
+/* ---------- words and numbers on the screen ---------- */
+const cost=()=>plan.doctors*D.cost.doctor+plan.packers*D.cost.packer+plan.coaches*D.cost.coach+(plan.reminders?1000:0);
+function showTeam(){for(const k of["doctors","packers","coaches"])$("o-"+k).textContent=plan[k];$("reminders").checked=plan.reminders;$("fill").checked=plan.fill;const c=cost(),over=c>D.budget;$("spend").textContent="Rs "+(c/1e5).toFixed(2)+" lakh a month";$("spendbar").style.width=Math.min(100,c/D.budget*100)+"%";$("money").classList.toggle("over",over);if(over){if(!overspent)say("That is over the budget, so this run will not count.");overspent=true}}
+const LIMIT={doctors:[1,8],packers:[1,6],coaches:[0,30]};
+function change(k,v){plan={...plan,[k]:v};if(clinic&&clinic.t===0)overspent=false;showTeam()}
+document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=Math.min(LIMIT[k][1],Math.max(LIMIT[k][0],plan[k]+ +b.dataset.d));change(k,v)});
+$("reminders").onchange=e=>change("reminders",e.target.checked);$("fill").onchange=e=>change("fill",e.target.checked);
+const load=n=>{plan=teamOf(n);overspent=false;reset();showTeam();setPlay(true)};
+$("usual").onclick=()=>{load("usual");say("Two doctors cover today's sign-ups. Watch what the blue marbles do to them.")};
+$("best").onclick=()=>{load("chosen");say("Four doctors, four coaches, and no slot left empty.")};
+let sayT;function say(t){$("say").textContent=t;$("say").classList.add("on");clearTimeout(sayT);sayT=setTimeout(()=>$("say").classList.remove("on"),5200)}
+const TAGS=[["queue",()=>[-4.7,10.95,.5],[-4.7,9.4,0],9],["doctors",()=>[-4.7,6.75,1.4],[-4.7,8,0],7.5],["helix",()=>[HX,8.75,0],[HX,5,0],13],["lost",()=>[-4.6,.75,2.7],[-4.6,1,2],8],["stopped",()=>[HX+1.4,.75,4.3],[HX,1.2,2],10]];
+const tagEl={};for(const[k,,focus,dist]of TAGS){const b=document.createElement("button");b.className="tag";b.onclick=()=>{stopRide();if(cam.near===k){cam.near=null;cam.to={at:[-.6,4.95,0],dist:22}}else{cam.near=k;cam.to={at:focus,dist}}};$("tags").append(b);tagEl[k]=b}
+let shown={},hudAt=0;
+function hud(force){const t=performance.now();if(!force&&t-hudAt<120)return;hudAt=t;const l=clinic.last,s=clinic.sum;$("active").textContent=fmt(l.active);$("s-queue").textContent=fmt(l.queue);$("s-wait").textContent=l.wait.toFixed(0)+(Math.round(l.wait)===1?" day":" days");$("s-lost").textContent=fmt(s.lost);$("s-stopped").textContent=fmt(s.stopped);
+ let a=0,b=0;for(const w of clinic.week){a+=w.seenNew;b+=w.seenReview}const r=a+b?b/(a+b):0;$("b-new").style.flex=String(1-r+.0001);$("b-rev").style.flex=String(r+.0001);$("sharetext").textContent=Math.round((1-r)*100)+"% new patients, "+Math.round(r*100)+"% follow-up reviews";
+ $("day").textContent="Week "+Math.floor(now/7);$("scrub").value=Math.floor(now);
+ const set=(k,h)=>{if(shown[k]!==h){shown[k]=h;tagEl[k].innerHTML=h}};set("queue",`Waiting: <b>${fmt(l.queue)}</b>`);set("doctors",`Doctors: <b>${plan.doctors}</b>`);set("helix",`On treatment: <b>${fmt(l.active)}</b>`);set("lost",`Never saw a doctor: <b>${fmt(s.lost)}</b>`);set("stopped",`Stopped: <b>${fmt(s.stopped)}</b>`)}
+function placeTags(){for(const[k,at]of TAGS){const p=at(),m=cam.m,w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15],x=(m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12])/w,y=(m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13])/w,e=tagEl[k],ok=w>0&&Math.abs(x)<1&&Math.abs(y)<1&&!rideM;e.style.display=ok?"":"none";if(ok)e.style.transform=`translate(${(x*.5+.5)*innerWidth}px,${(.5-y*.5)*innerHeight}px) translate(-50%,-50%)`}}
+const MOMENTS=[[30,()=>"Blue marbles are follow-up reviews. Every patient comes back every four weeks."],[72,()=>clinic.last.wait>7?"The wait has passed a week. The longer people wait, the more of them miss the visit.":null],[120,()=>clinic.last.queue>INSIDE*PER?"The hopper is full. Marbles are spilling onto the table.":null]];let told=new Set();
+function finish(){ended=true;setPlay(false);const you=Math.round(clinic.last.active),u=Math.round(D.teams.usual.active),b=Math.round(D.teams.chosen.active);
+ $("e-title").textContent=overspent?`${fmt(you)} stayed, but you went over the budget`:you>b?`${fmt(you)} stayed. You beat the planner!`:you===b?`${fmt(you)} stayed. You matched the planner.`:`${fmt(you)} patients stayed on treatment`;
+ $("e-text").textContent=`After 26 weeks and ${fmt(clinic.sum.booked)} sign-ups: ${fmt(clinic.sum.lost)} never saw a doctor, ${fmt(clinic.sum.stopped)} stopped treatment, and ${fmt(clinic.last.queue)} visits are still waiting.`;
+ const top=Math.max(you,b,u);$("e-chart").innerHTML=[["Your team",you,"#0f8a80"],["Sign-up team: 2 doctors",u,"#cdbfa8"],["Planner's team: 4 doctors",b,"#cdbfa8"]].map(([n,v,c],i)=>{const y=8+i*47;return`<text x="0" y="${y+11}">${n}</text><rect x="0" y="${y+18}" width="${v/top*520}" height="16" rx="4" fill="${c}"/><text class="v" x="${v/top*520+8}" y="${y+31}">${fmt(v)}</text>`}).join("");
+ $("e-tip").textContent=you>b?"You can hire at any time, which the planner cannot: it picks one team on day one.":!plan.fill?"Try filling missed slots. It costs nothing extra and works better than the text message.":plan.doctors<4?"Try moving money from coaches to doctors.":"Try hiring in the middle of the run, when the reviews start to arrive.";
+ $("end").showModal()}
+function setPlay(v){playing=v;$("play").textContent=v?"Pause":ended?"Play again":"Play"}
+$("play").onclick=()=>{if(ended){reset();told.clear();setPlay(true)}else setPlay(!playing)};
+$("again").onclick=()=>{reset();told.clear();showTeam();setPlay(true)};
+$("fast").onclick=()=>{fast=!fast;$("fast").setAttribute("aria-pressed",fast)};
+$("scrub").oninput=e=>{setPlay(false);const o=overspent;seek(+e.target.value);overspent=o||cost()>D.budget};
+function stopRide(){rideM=null;$("ride").setAttribute("aria-pressed","false")}
+$("ride").onclick=()=>{if(rideM){stopRide();return}const m=[...queue].reverse().find(m=>m.kind==="new"&&m.fly)||helix[0];if(!m){say("No marbles yet. Press play first.");return}rideM=m;$("ride").setAttribute("aria-pressed","true");setPlay(true);say("You are following five patients. Press again to get off.")};
+$("e-again").onclick=()=>{$("end").close();reset();told.clear();showTeam();setPlay(true);if(innerWidth<=760)openTeam(true)};$("e-close").onclick=()=>$("end").close();$("e-facts").onclick=()=>{$("end").close();openWhy()};
+function openTeam(v){$("team").classList.toggle("open",v);$("fold").setAttribute("aria-expanded",v);$("fold").textContent=v?"Hide the team":"Choose your team"}$("fold").onclick=()=>openTeam(!$("team").classList.contains("open"));
+const sound={on:false,ctx:null,tick(f){const c=this.ctx,n=Math.min(4,Math.round((f.first+f.arrive)/12));for(let i=0;i<n;i++){const t=c.currentTime+rnd()*.25,o=c.createOscillator(),g=c.createGain();o.type="triangle";o.frequency.value=[660,784,880,1047,1319][Math.floor(rnd()*5)];g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0005,t+.12);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.13)}}};
+$("sound").onclick=()=>{sound.ctx??=new AudioContext();sound.on=!sound.on;$("sound").setAttribute("aria-pressed",sound.on)};
+
+/* ---------- evidence ---------- */
+function trap(same){$("t-all").setAttribute("aria-pressed",!same);$("t-same").setAttribute("aria-pressed",same);const pc=v=>Math.round(v*100)+"%",Y=v=>185-v*380;let h=`<line x1="0" x2="600" y1="185" y2="185" stroke="#cdbfa8"/><rect x="0" y="4" width="11" height="11" rx="3" fill="#d9573b"/><text x="17" y="14">No text</text><rect x="80" y="4" width="11" height="11" rx="3" fill="#3a68c4"/><text x="97" y="14">Text message</text><text x="600" y="14" text-anchor="end">Visits missed</text>`;
+ const sets=same?D.groups.filter(g=>g.missed_reminded!=null).map(g=>[`${g.from} to ${g.to} days`,g.missed,g.missed_reminded]):[["All visits",D.raw[0],D.raw[1]]],w=600/sets.length,b=same?38:80;
+ sets.forEach(([n,x,y],i)=>{const c=w*(i+.5);[[x,-b-1,"#d9573b"],[y,1,"#3a68c4"]].forEach(([v,o,f])=>{h+=`<path d="M${c+o} 185V${Y(v)+4}q0-4 4-4h${b-8}q4 0 4 4V185z" fill="${f}"/><text class="v" x="${c+o+b/2}" y="${Y(v)-6}" text-anchor="middle">${pc(v)}</text>`});h+=`<text x="${c}" y="204" text-anchor="middle">${same?"Waited ":""}${n}</text>`});
+ $("trap").innerHTML=h;$("trap").setAttribute("aria-label",sets.map(s=>`${s[0]}: ${pc(s[1])} missed without a text, ${pc(s[2])} with`).join(". "));
+ $("traptext").textContent=same?`At the same wait and age, people who got a text missed ${Math.round((1-D.ratio)*100)}% fewer visits. The clinics only sent texts for visits booked days ahead, and long waits are what people miss.`:`In ${fmt(D.visits)} adult visits, people who got a reminder missed more. Stopping the texts looks sensible. Now compare people who waited equally long.`}
+function why(){trap(false);$("t-all").onclick=()=>trap(false);$("t-same").onclick=()=>trap(true);
+ const X=d=>34+d/730*540,Y=v=>180-v*160,S=d=>Math.exp(-((d/D.scale)**D.shape));let h="";for(const v of[0,.25,.5,.75,1])h+=`<line x1="34" x2="574" y1="${Y(v)}" y2="${Y(v)}" stroke="#e6dac7"/><text x="28" y="${Y(v)+4}" text-anchor="end">${v*100}%</text>`;
+ let d="";for(let i=0;i<=730;i+=5)d+=(i?"L":"M")+X(i).toFixed(1)+" "+Y(S(i)).toFixed(1);h+=`<rect x="34" y="20" width="${X(DAYS)-34}" height="160" fill="#0f8a80" opacity=".08"/><text x="42" y="172">This game: 26 weeks</text><path d="${d}" fill="none" stroke="#0f8a80" stroke-width="2.5"/>`;
+ for(const[q,t]of[[365,"After 1 year"],[730,"After 2 years"]])h+=`<circle cx="${X(q)}" cy="${Y(S(q))}" r="5" fill="#0f8a80" stroke="#fffaf1" stroke-width="2"/><text class="v" x="${X(q)}" y="${Y(S(q))-12}" text-anchor="${q>500?"end":"middle"}">${t}: ${(S(q)*100).toFixed(1)}%</text>`;
+ h+=`<text x="34" y="200">Start</text><text x="574" y="200" text-anchor="end">2 years</text>`;$("stops").innerHTML=h;
+ $("stoptext").textContent="Share still on treatment. The two dots are published figures for US adults without type 2 diabetes. The line is the smooth curve through them, and it falls fastest at the start.";
+ $("safe").innerHTML="<tr><th>Doctors</th><th>As usual</th><th>With texts and filled slots</th></tr>"+D.safe.map(r=>`<tr><td>${r.doctors}</td><td>${r.plain} a day</td><td>${r.with_fixes} a day</td></tr>`).join("")}
+function openWhy(){why();$("why").showModal();$("why").scrollTop=0}$("facts").onclick=openWhy;$("w-close").onclick=()=>$("why").close();
+
+/* ---------- hands ---------- */
+const ptr=new Map();let pinch=0;
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);pinch=0;idle=0};
+canvas.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p)return;if(ptr.size===1){cam.yaw-=(e.clientX-p[0])*.006;cam.pitch=Math.min(1.35,Math.max(.03,cam.pitch+(e.clientY-p[1])*.005))}p[0]=e.clientX;p[1]=e.clientY;if(ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom(pinch/d);pinch=d}idle=0};
+canvas.onpointerup=canvas.onpointercancel=e=>{ptr.delete(e.pointerId);pinch=0};
+const zoom=f=>{cam.dist=Math.min(27,Math.max(4,cam.dist*f));cam.to=null};
+canvas.addEventListener("wheel",e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.0011));idle=0},{passive:false});
+canvas.onkeydown=e=>{const k={ArrowLeft:[-.1,0],ArrowRight:[.1,0],ArrowUp:[0,.07],ArrowDown:[0,-.07]}[e.key];if(k){cam.yaw+=k[0];cam.pitch=Math.min(1.35,Math.max(.03,cam.pitch+k[1]));e.preventDefault()}else if(e.key==="+"||e.key==="=")zoom(.9);else if(e.key==="-")zoom(1.1);else if(e.key===" "){$("play").click();e.preventDefault()}idle=0};
+let idle=0,lastT=0;
+function frame(t){const gap=t-lastT,dt=Math.min(.05,gap/1000||0);lastT=t;idle+=dt;
+ /* a slow graphics chip gets a slightly softer picture instead of a jerky one */
+ if(gap>24&&gap<200)slow++;else if(slow)slow--;if(slow>40&&sharp>.6){sharp-=.15;slow=0}
+ if(playing&&!ended&&!document.querySelector("dialog[open]")){advance(dt*(rideM&&rideM.kind!=="on"?.9:fast?9:3));for(const[d,f]of MOMENTS)if(now>=d&&!told.has(d)){told.add(d);const s=f();if(s&&!rideM)say(s)}if(now>=DAYS)finish()}
+ if(cam.to){const k=1-Math.exp(-dt*4);cam.at=calm?cam.to.at:V.mix(cam.at,cam.to.at,k);cam.dist=calm?cam.to.dist:cam.dist+(cam.to.dist-cam.dist)*k;if(V.len(V.sub(cam.at,cam.to.at))<.01)cam.to=null}
+ if(!calm&&idle>6&&!rideM&&playing)cam.yaw+=Math.sin(t*.00016)*dt*.035;
+ if(rideM&&!marbles.has(rideM))stopRide();
+ fillScene(t);draw();placeTags();hud();requestAnimationFrame(frame)}
+reset();showTeam();why();
+if(gl){start();requestAnimationFrame(frame);setTimeout(()=>say("Two doctors are enough for today's sign-ups. Are they enough for week 20?"),900)}
+else{$("tags").remove();setPlay(false);seek(DAYS);say("This browser cannot draw the 3D machine. The numbers still work: drag the day slider.")}
+</script>
+</body>
+</html>
