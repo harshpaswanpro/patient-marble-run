@@ -1,5 +1,7 @@
 # Patient Marble Run
 
+> **How should a clinic spend ₹10 lakh a month on its team?** Four doctors and no empty slots keep 2,069 patients. Two doctors and many coaches keep 1,312.
+
 A weight-loss clinic has Rs 10 lakh a month for its team. How should it spend it, so that the most patients are still on treatment after 26 weeks?
 
 **[Play it in 3D](https://harshpaswanpro.github.io/patient-marble-run/)**: the clinic is a wooden marble machine. Every marble is five patients. Hire doctors, packers and coaches, watch the queue fill up or spill over the table, ride along with a marble, and try to beat the planner.
@@ -93,3 +95,5 @@ Or `docker build -t marble . && docker run marble`. Tests run on every push with
 Clinic records by Joni Hoppen and Aquarela Analytics (CC BY-NC-SA 4.0). Stopping rates from Rodriguez et al., JAMA Network Open 2025 (CC BY). Code under the MIT licence.
 
 Built by Harsh Paswan with AI assistance, as an independent project. It is not connected with any clinic or health company, and nothing here is medical advice.
+
+**[See all my projects](https://harshpaswanpro.github.io/)** in one room.
